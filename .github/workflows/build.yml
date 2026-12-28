@@ -1,0 +1,27 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Prepare
+        run: |
+          sed -i '/aapt2FromMavenOverride/d' gradle.properties
+          wget -q https://alphacephei.com
+          unzip -q vosk-model-small-en-us-0.15.zip
+          mkdir -p app/src/main/assets
+          rm -rf app/src/main/assets/model-en-us
+          mv vosk-model-small-en-us-0.15 app/src/main/assets/model-en-us
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devel-ai-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
