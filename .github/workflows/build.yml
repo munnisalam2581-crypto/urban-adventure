@@ -12,7 +12,9 @@ jobs:
       - name: Prepare
         run: |
           sed -i '/aapt2FromMavenOverride/d' gradle.properties
-          wget -q https://alphacephei.com
+          HOST="alphacephei.com"
+          FILE="vosk/models/vosk-model-small-en-us-0.15.zip"
+          wget -q "https://$HOST/$FILE"
           unzip -q vosk-model-small-en-us-0.15.zip
           mkdir -p app/src/main/assets
           rm -rf app/src/main/assets/model-en-us
